@@ -687,7 +687,7 @@ table.gt td.wrap{white-space:normal;min-width:220px}
   </div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mtH"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.13"/><stop offset="0.7" stop-color="#000" stop-opacity="0.04"/><stop offset="0.95" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0.36"/></linearGradient><linearGradient id="mtV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.13"/><stop offset="0.7" stop-color="#000" stop-opacity="0.04"/><stop offset="0.95" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0.36"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mtV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.05" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.13"/><stop offset="0.7" stop-color="#000" stop-opacity="0.04"/><stop offset="0.95" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0.36"/></linearGradient></defs></svg>
 <div class="toast" id="toast" hidden role="status"><span id="toastTxt"></span><button type="button" id="toastBtn" hidden></button></div>
 
 <script>
@@ -708,12 +708,12 @@ const LatheEngine = (() => {
   // shape：刀片形狀；eps：刀尖角；ic：內切圓直徑；kr：主偏角（刀把形式 L 95°、J 93°、V 72.5°、S 45°）
   // f：刀尖到刀桿背面的距離（2525 刀把）；lh：刀頭長；clamp：夾持方式（P 由中心孔的槓桿銷夾緊、S 螺絲）
   const TOOLS = {
-    C80: { cat: 'od', holder: 'PCLNR2525M12', insert: 'CNMG1204', shape: 'C', eps: 80, kr: 95, ic: 12.7, f: 32, lh: 30, clamp: 'P', rOpts: [0.4, 0.8, 1.2, 1.6], short: '80° 外徑車刀' },
-    W80: { cat: 'od', holder: 'PWLNR2525M08', insert: 'WNMG0804', shape: 'W', eps: 80, kr: 95, ic: 12.7, f: 32, lh: 30, clamp: 'P', rOpts: [0.4, 0.8, 1.2], short: '桃型外徑車刀' },
+    C80: { cat: 'od', holder: 'PCLNR2525M12', insert: 'CNMG1204', shape: 'C', eps: 80, kr: 95, ic: 12.7, f: 32, lh: 28, clamp: 'P', rOpts: [0.4, 0.8, 1.2, 1.6], short: '80° 外徑車刀' },
+    W80: { cat: 'od', holder: 'PWLNR2525M08', insert: 'WNMG0804', shape: 'W', eps: 80, kr: 95, ic: 12.7, f: 32, lh: 28, clamp: 'P', rOpts: [0.4, 0.8, 1.2], short: '桃型外徑車刀' },
     T60: { cat: 'od', holder: 'STJCR2525M16', insert: 'TCMT16T3', shape: 'T', eps: 60, kr: 93, ic: 9.525, f: 32, lh: 32, clamp: 'S', rOpts: [0.4, 0.8, 1.2], short: '三角形外徑車刀' },
-    D55: { cat: 'od', holder: 'PDJNR2525M15', insert: 'DNMG1506', shape: 'D', eps: 55, kr: 93, ic: 12.7, f: 32, lh: 36, clamp: 'P', rOpts: [0.4, 0.8, 1.2], short: '55° 外徑車刀' },
-    V35: { cat: 'od', holder: 'SVJBR2525M16', insert: 'VBMT1604', shape: 'V', eps: 35, kr: 93, ic: 9.525, f: 32, lh: 40, clamp: 'S', rOpts: [0.2, 0.4, 0.8], short: '35° 外徑車刀' },
-    V35N: { cat: 'od', holder: 'SVVBN2525M16', insert: 'VBMT1604', shape: 'V', eps: 35, kr: 72.5, ic: 9.525, f: 12.5, neutral: true, lh: 40, clamp: 'S', rOpts: [0.4, 0.8], short: '35° 中立外徑車刀' },
+    D55: { cat: 'od', holder: 'PDJNR2525M15', insert: 'DNMG1506', shape: 'D', eps: 55, kr: 93, ic: 12.7, f: 32, lh: 33, clamp: 'P', rOpts: [0.4, 0.8, 1.2], short: '55° 外徑車刀' },
+    V35: { cat: 'od', holder: 'SVJBR2525M16', insert: 'VBMT1604', shape: 'V', eps: 35, kr: 93, ic: 9.525, f: 32, lh: 33, clamp: 'S', rOpts: [0.2, 0.4, 0.8], short: '35° 外徑車刀' },
+    V35N: { cat: 'od', holder: 'SVVBN2525M16', insert: 'VBMT1604', shape: 'V', eps: 35, kr: 72.5, ic: 9.525, f: 12.5, neutral: true, lh: 33, clamp: 'S', rOpts: [0.4, 0.8], short: '35° 中立外徑車刀' },
     S45: { cat: 'od', holder: 'PSSNR2525M12', insert: 'SNMG1204', shape: 'S', eps: 90, kr: 45, ic: 12.7, f: 22, lh: 30, clamp: 'P', rOpts: [0.4, 0.8, 1.2], short: '45° 外徑車刀' },
     GRV2: { cat: 'grv', w: 2, holder: '外徑切槽刀把', insert: 'MGMN200', short: '切槽刀 2 mm' },
     GRV: { cat: 'grv', w: 3, holder: '外徑切槽刀把', insert: 'MGMN300', short: '切槽刀 3 mm' },
@@ -864,25 +864,29 @@ const LatheEngine = (() => {
     return o.concat([[zb, lh + len], [zf, lh + len]]);
   }
   const drawCache = {};
-  function toolDraw(type, rn) {
+  // over：內徑刀桿伸出刀座的長度（沒給時是桿徑的 4 倍）
+  function toolDraw(type, rn, over) {
     const t = TOOLS[type] || TOOLS.C80;
     rn = noseOK(type) && rn > 0 ? rn : 0;
-    const key = type + '|' + rn;
+    const ov = t.cat === 'id' ? Math.min(t.lbar, Math.max(4 * t.bar, over || 0)) : 0, key = type + '|' + rn + '|' + ov;
     if (drawCache[key]) return drawCache[key];
-    return (drawCache[key] = toolDrawRaw(t, type, rn));
+    return (drawCache[key] = toolDrawRaw(t, type, rn, ov));
   }
-  function toolDrawRaw(t, type, rn) {
+  // 刀座（夾住刀把的那一塊，外形四角倒角）
+  const seatBox = (z0, z1, r0, r1, c = 2) => [[z0 + c, r0], [z1 - c, r0], [z1, r0 + c], [z1, r1 - c], [z1 - c, r1], [z0 + c, r1], [z0, r1 - c], [z0, r0 + c]];
+  function toolDrawRaw(t, type, rn, over) {
     if (t.cat === 'drill') {
       // 鑽頭：鑽尖、刃部（含排屑槽線）、筒夾與刀座
       const dp = drillProfile(t), p = dp.pts, b = dp.body;
-      const L = t.d2 ? 40 : Math.min(dp.flute + 12, 150);
+      const L = t.d2 ? 24 : Math.min(dp.flute + 12, 150);
       const top = p.concat([[L, b]]), bot = top.slice(1).reverse().map(q => [q[0], -q[1]]);
       const out = { insert: top.concat(bot), dir: 7, screw: null, flutes: [] };
       const z1 = p[p.length - 1][0], pitch = Math.max(2.4, t.d * 1.1);
       if (!t.d2) for (let z = z1 + 1.5; z + b * 0.9 < L - 1; z += pitch) out.flutes.push([[z, b], [z + b * 0.9, -b]]);
       const hr = b + Math.max(5, b * 0.6), hl = 34;
       out.head = [[L, b + 1.5], [L + 7, hr], [L + hl, hr], [L + hl, -hr], [L + 7, -hr], [L, -b - 1.5]];
-      out.shank = [[L + hl, 16], [L + hl + 110, 16], [L + hl + 110, -16], [L + hl, -16]];
+      out.shank = [[L + hl, 16], [L + hl + 4, 16], [L + hl + 4, -16], [L + hl, -16]];
+      out.seat = seatBox(L + hl + 2, L + hl + 30, -27, 27);
       return out;
     }
     const ng = noseGeom(t, rn), sh = (p) => [p[0] - ng.pz, p[1] - ng.pr];
@@ -895,25 +899,28 @@ const LatheEngine = (() => {
       const shrink = raw.map(p => { const v = [cenR[0] - p[0], cenR[1] - p[1]], l = Math.hypot(...v) || 1; return flip(sh([p[0] + v[0] / l * 1.2, p[1] + v[1] / l * 1.2])); });
       const zR = Math.max(...insM.map(p => p[0])), top = -(t.f - t.bar / 2), bot = -(t.f + t.bar / 2), zs = zR + 1;
       return { insert: insM, dir: ng.dir, head: convexHull(shrink.concat([[zs, bot], [zs, top - 0.6 * (top - bot)]])),
-        shank: [[zs, top], [t.lbar, top], [t.lbar, bot], [zs, bot]], bar: [bot, top], chip: roundPoly(insetPoly(raw, 0.9), 0.5, 6).map(sh).map(flip), hole: { c: flip(sh(cenR)), r: t.ic * 0.21, kind: 'screw' } };
+        shank: [[zs, top], [over + 4, top], [over + 4, bot], [zs, bot]], seat: seatBox(over, over + 30, bot - 11, top + 11), bar: [bot, top], chip: roundPoly(insetPoly(raw, 0.9), 0.5, 6).map(sh).map(flip), hole: { c: flip(sh(cenR)), r: t.ic * 0.21, kind: 'screw' } };
     }
     const out = { insert: ins, dir: ng.dir };
     if (t.cat === 'grv') {
       const w = t.w;
-      out.head = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 14], [24, 22], [-1, 22], [0.18, 14]].map(sh);
-      out.shank = [[-1, 22], [24, 22], [24, 172], [-1, 172]].map(sh);
-      out.body = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 14], [24, 22], [24, 172], [-1, 172], [-1, 22], [0.18, 14]].map(sh);
+      out.head = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 18], [24, 25], [-1, 25], [0.18, 18]].map(sh);
+      out.body = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 18], [24, 25], [24, 58], [-1, 58], [-1, 25], [0.18, 18]].map(sh);
+      out.seat = seatBox(-10, 33, 54, 78).map(sh);
       return out;
     }
     const cen = raw.reduce((s, p) => [s[0] + p[0] / raw.length, s[1] + p[1] / raw.length], [0, 0]);
-    const shrink = raw.map(p => { const v = [cen[0] - p[0], cen[1] - p[1]], l = Math.hypot(...v) || 1; return [p[0] + v[0] / l * 1.6, p[1] + v[1] / l * 1.6]; });
-    const zb = t.cat === 'thr' ? 28 : (t.neutral ? 12.5 : t.f), zf = zb - 25, lh = t.cat === 'thr' ? 30 : t.lh;
+    const out0 = t.eps <= 35 ? 0.42 : t.eps <= 55 ? 0.3 : 0;      // 尖的刀片，前端伸出刀把比較多
+    const shrink = raw.map((p, i) => { const v = [cen[0] - p[0], cen[1] - p[1]], l = Math.hypot(...v) || 1, d = Math.max(1.6, i === 0 ? l * out0 : 0); return [p[0] + v[0] / l * d, p[1] + v[1] / l * d]; });
+    const zb = t.cat === 'thr' ? 25 : (t.neutral ? 12.5 : t.f), zf = zb - 25, lh = t.cat === 'thr' ? 28 : t.lh;
     const headPts = shrink.concat([[zf, lh], [zb, lh]]);
-    if (!t.neutral && t.cat === 'od' && t.kr > 90) headPts.push([zb, lh * 0.4]);
+    if (!t.neutral && t.cat === 'od' && t.kr > 90) headPts.push([zb, lh * 0.5], [2, lh * 0.8]);
     if (t.cat === 'thr') headPts.push([zb, 10]);
     out.head = convexHull(headPts).map(sh);
-    out.shank = [[zf, lh], [zb, lh], [zb, lh + 150], [zf, lh + 150]].map(sh);
-    out.body = (joinShank(convexHull(headPts), zf, zb, lh, 150) || []).map(sh);
+    // 方刀把 25×25：伸出刀座的部分（含刀頭）約為寬度的 2 倍，上端由刀座夾住
+    const top = Math.max(54, lh + 18);
+    out.body = joinShank(convexHull(headPts), zf, zb, lh, top + 4 - lh).map(sh);
+    out.seat = seatBox(zf - 9, zb + 9, top, top + 24).map(sh);
     // 刀片上的斷屑槽和中心孔；P 型刀把由孔裡的槓桿銷夾緊，S 型用螺絲鎖
     out.chip = roundPoly(insetPoly(raw, t.ic ? t.ic * 0.12 : 1.4), t.ic ? t.ic * 0.09 : 0.8, 6).map(sh);
     out.hole = { c: sh(cen), r: t.ic ? t.ic * 0.2 : 2, kind: t.cat === 'thr' || t.clamp === 'S' ? 'screw' : 'pin' };
@@ -3120,7 +3127,7 @@ if (typeof module !== 'undefined') module.exports = ASSIGNMENTS;
 
 (() => {
 'use strict';
-const VERSION = '2026.12.31.19';
+const VERSION = '2026.12.31.20';
 const BUILD = '2026-12-31';
 const E = LatheEngine, G = LatheGrade;
 const LS = 'lathesim.v1.';
@@ -3967,27 +3974,35 @@ function styleFor(e) {
 }
 // 刀把的反光（由刀把一側到另一側）
 const METAL = [[0, 'rgba(255,255,255,.30)'], [.05, 'rgba(255,255,255,.08)'], [.35, 'rgba(255,255,255,.13)'], [.7, 'rgba(0,0,0,.04)'], [.95, 'rgba(0,0,0,.20)'], [1, 'rgba(0,0,0,.36)']];
-const metalRange = (dr) => { const k = dr.body && dr.body.length ? 0 : 1, v = (k ? dr.shank : dr.body).map(p => p[k]); return [Math.min(...v), Math.max(...v)]; };
+const metalRange = (dr) => { const v = dr.shank.map(p => p[1]); return [Math.min(...v), Math.max(...v)]; };
+// 內徑刀桿要伸到這把刀最深的位置，畫的時候留足長度
+let barFor = null, barLen = {};
+function barOver(tool) {
+  if (barFor !== res) { barFor = res; barLen = {}; for (const e of res.entries) if ((e.kind === 'line' || e.kind === 'arc') && E.isId(e.tool)) barLen[e.tool] = Math.max(barLen[e.tool] || 0, set.face - Math.min(e.a.z, e.b.z) + 6); }
+  return barLen[tool] || 0;
+}
 // 螺絲頭的六角星形孔
 const starPts = (x, y, r) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, q = i % 2 ? r * .7 : r; return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
 function drawTool() {
   const e = currentEntry();
   const p = E.tipAt(e, currentPos());
-  const dr = E.toolDraw((e && e.tool) || 'C80', (e && (e.nose || e.rn)) || 0);
+  const dr = E.toolDraw((e && e.tool) || 'C80', (e && (e.nose || e.rn)) || 0, e ? barOver(e.tool) : 0);
   const P = (q) => [sx(p.z + q[0]), sy(p.r + q[1])];
   const poly = (pts) => { ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(...P(q)) : ctx.moveTo(...P(q))); ctx.closePath(); };
   ctx.save();
   ctx.lineJoin = 'round'; ctx.lineWidth = 1;
   ctx.fillStyle = C.holder; ctx.strokeStyle = C['holder-edge'];
-  // 刀把：外形加金屬反光
-  const metal = (pts, a, b, vert) => {
-    poly(pts); ctx.fillStyle = C.holder; ctx.fill();
-    const g = vert ? ctx.createLinearGradient(0, P([0, b])[1], 0, P([0, a])[1]) : ctx.createLinearGradient(P([a, 0])[0], 0, P([b, 0])[0], 0);
+  // 方刀把是平面，用單色；圓的刀桿、鑽頭夾頭才有圓柱的明暗
+  const flat = (pts, f, e2) => { poly(pts); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = e2; ctx.stroke(); };
+  const round = (pts, a, b) => {
+    flat(pts, C.holder, C['holder-edge']);
+    const g = ctx.createLinearGradient(0, P([0, b])[1], 0, P([0, a])[1]);
     for (const [k, c] of METAL) g.addColorStop(k, c);
     ctx.fillStyle = g; ctx.fill(); ctx.stroke();
   };
-  const R = metalRange(dr);
-  if (dr.body && dr.body.length) metal(dr.body, R[0], R[1], false); else { metal(dr.shank, R[0], R[1], true); metal(dr.head, R[0], R[1], true); }
+  if (dr.body) flat(dr.body, C.holder, C['holder-edge']);
+  else { const R = metalRange(dr); round(dr.shank, R[0], R[1]); round(dr.head, R[0], R[1]); }
+  flat(dr.seat, C.chuck, C['chuck-edge']);
   ctx.fillStyle = C.insert; ctx.strokeStyle = C['stock-edge']; ctx.lineWidth = 1.2; poly(dr.insert); ctx.fill(); ctx.stroke();
   if (dr.flutes && dr.flutes.length) { ctx.save(); ctx.globalAlpha = .55; ctx.lineWidth = 1; ctx.beginPath(); for (const [a, b] of dr.flutes) { ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); } ctx.stroke(); ctx.restore(); }
   ctx.lineWidth = 1; ctx.strokeStyle = C['holder-edge'];
@@ -4235,7 +4250,8 @@ function toolSVG(t, r, w, h, opt) {
     }
   }
   const mt = (pts, id) => `<path d="${path(pts)}" fill="var(--holder)"/><path d="${path(pts)}" fill="url(#${id})" stroke="var(--holder-edge)" stroke-width="1" stroke-linejoin="round"/>`;
-  g += dr.body && dr.body.length ? mt(dr.body, 'mtH') : mt(dr.shank, 'mtV') + mt(dr.head, 'mtV');
+  g += dr.body ? `<path d="${path(dr.body)}" fill="var(--holder)" stroke="var(--holder-edge)" stroke-width="1" stroke-linejoin="round"/>` : mt(dr.shank, 'mtV') + mt(dr.head, 'mtV');
+  g += `<path d="${path(dr.seat)}" fill="var(--chuck)" stroke="var(--chuck-edge)" stroke-width="1" stroke-linejoin="round"/>`;
   g += `<path d="${path(dr.insert)}" fill="var(--insert)" stroke="var(--stock-edge)" stroke-width="1" stroke-linejoin="round"/>`;
   if (dr.flutes) for (const [a, b] of dr.flutes) g += `<path d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}" stroke="var(--stock-edge)" stroke-width=".8" opacity=".6"/>`;
   if (dr.chip) g += `<path d="${path(dr.chip)}" fill="rgba(70,45,0,.16)" stroke="rgba(70,45,0,.45)" stroke-width=".7"/>`;
