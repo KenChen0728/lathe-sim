@@ -864,7 +864,7 @@ const LatheEngine = (() => {
     return o.concat([[zb, lh + len], [zf, lh + len]]);
   }
   const drawCache = {};
-  // over：內徑刀桿伸出刀座的長度（沒給時是桿徑的 4 倍）
+  // over：內徑刀桿畫出來的長度（沒給時是桿徑的 4 倍）
   function toolDraw(type, rn, over) {
     const t = TOOLS[type] || TOOLS.C80;
     rn = noseOK(type) && rn > 0 ? rn : 0;
@@ -872,8 +872,6 @@ const LatheEngine = (() => {
     if (drawCache[key]) return drawCache[key];
     return (drawCache[key] = toolDrawRaw(t, type, rn, ov));
   }
-  // 刀座（夾住刀把的那一塊，外形四角倒角）
-  const seatBox = (z0, z1, r0, r1, c = 2) => [[z0 + c, r0], [z1 - c, r0], [z1, r0 + c], [z1, r1 - c], [z1 - c, r1], [z0 + c, r1], [z0, r1 - c], [z0, r0 + c]];
   function toolDrawRaw(t, type, rn, over) {
     if (t.cat === 'drill') {
       // 鑽頭：鑽尖、刃部（含排屑槽線）、筒夾與刀座
@@ -885,8 +883,7 @@ const LatheEngine = (() => {
       if (!t.d2) for (let z = z1 + 1.5; z + b * 0.9 < L - 1; z += pitch) out.flutes.push([[z, b], [z + b * 0.9, -b]]);
       const hr = b + Math.max(5, b * 0.6), hl = 34;
       out.head = [[L, b + 1.5], [L + 7, hr], [L + hl, hr], [L + hl, -hr], [L + 7, -hr], [L, -b - 1.5]];
-      out.shank = [[L + hl, 16], [L + hl + 4, 16], [L + hl + 4, -16], [L + hl, -16]];
-      out.seat = seatBox(L + hl + 2, L + hl + 30, -27, 27);
+      out.shank = [[L + hl - 2, hr], [L + hl, hr], [L + hl, -hr], [L + hl - 2, -hr]];
       return out;
     }
     const ng = noseGeom(t, rn), sh = (p) => [p[0] - ng.pz, p[1] - ng.pr];
@@ -899,14 +896,13 @@ const LatheEngine = (() => {
       const shrink = raw.map(p => { const v = [cenR[0] - p[0], cenR[1] - p[1]], l = Math.hypot(...v) || 1; return flip(sh([p[0] + v[0] / l * 1.2, p[1] + v[1] / l * 1.2])); });
       const zR = Math.max(...insM.map(p => p[0])), top = -(t.f - t.bar / 2), bot = -(t.f + t.bar / 2), zs = zR + 1;
       return { insert: insM, dir: ng.dir, head: convexHull(shrink.concat([[zs, bot], [zs, top - 0.6 * (top - bot)]])),
-        shank: [[zs, top], [over + 4, top], [over + 4, bot], [zs, bot]], seat: seatBox(over, over + 30, bot - 11, top + 11), bar: [bot, top], chip: roundPoly(insetPoly(raw, 0.9), 0.5, 6).map(sh).map(flip), hole: { c: flip(sh(cenR)), r: t.ic * 0.21, kind: 'screw' } };
+        shank: [[zs, top], [over, top], [over, bot], [zs, bot]], bar: [bot, top], chip: roundPoly(insetPoly(raw, 0.9), 0.5, 6).map(sh).map(flip), hole: { c: flip(sh(cenR)), r: t.ic * 0.21, kind: 'screw' } };
     }
     const out = { insert: ins, dir: ng.dir };
     if (t.cat === 'grv') {
       const w = t.w;
       out.head = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 18], [24, 25], [-1, 25], [0.18, 18]].map(sh);
-      out.body = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 18], [24, 25], [24, 58], [-1, 58], [-1, 25], [0.18, 18]].map(sh);
-      out.seat = seatBox(-10, 33, 54, 78).map(sh);
+      out.body = [[0.18, 5], [w - 0.18, 5], [w - 0.18, 18], [24, 25], [24, 54], [-1, 54], [-1, 25], [0.18, 18]].map(sh);
       return out;
     }
     const cen = raw.reduce((s, p) => [s[0] + p[0] / raw.length, s[1] + p[1] / raw.length], [0, 0]);
@@ -917,10 +913,9 @@ const LatheEngine = (() => {
     if (!t.neutral && t.cat === 'od' && t.kr > 90) headPts.push([zb, lh * 0.5], [2, lh * 0.8]);
     if (t.cat === 'thr') headPts.push([zb, 10]);
     out.head = convexHull(headPts).map(sh);
-    // 方刀把 25×25：伸出刀座的部分（含刀頭）約為寬度的 2 倍，上端由刀座夾住
+    // 方刀把 25×25：只畫伸出刀塔的部分（含刀頭），約為寬度的 2 倍
     const top = Math.max(54, lh + 18);
-    out.body = joinShank(convexHull(headPts), zf, zb, lh, top + 4 - lh).map(sh);
-    out.seat = seatBox(zf - 9, zb + 9, top, top + 24).map(sh);
+    out.body = joinShank(convexHull(headPts), zf, zb, lh, top - lh).map(sh);
     // 刀片上的斷屑槽和中心孔；P 型刀把由孔裡的槓桿銷夾緊，S 型用螺絲鎖
     out.chip = roundPoly(insetPoly(raw, t.ic ? t.ic * 0.12 : 1.4), t.ic ? t.ic * 0.09 : 0.8, 6).map(sh);
     out.hole = { c: sh(cen), r: t.ic ? t.ic * 0.2 : 2, kind: t.cat === 'thr' || t.clamp === 'S' ? 'screw' : 'pin' };
@@ -3127,7 +3122,7 @@ if (typeof module !== 'undefined') module.exports = ASSIGNMENTS;
 
 (() => {
 'use strict';
-const VERSION = '2026.12.31.20';
+const VERSION = '2026.12.31.21';
 const BUILD = '2026-12-31';
 const E = LatheEngine, G = LatheGrade;
 const LS = 'lathesim.v1.';
@@ -3978,7 +3973,7 @@ const metalRange = (dr) => { const v = dr.shank.map(p => p[1]); return [Math.min
 // 內徑刀桿要伸到這把刀最深的位置，畫的時候留足長度
 let barFor = null, barLen = {};
 function barOver(tool) {
-  if (barFor !== res) { barFor = res; barLen = {}; for (const e of res.entries) if ((e.kind === 'line' || e.kind === 'arc') && E.isId(e.tool)) barLen[e.tool] = Math.max(barLen[e.tool] || 0, set.face - Math.min(e.a.z, e.b.z) + 6); }
+  if (barFor !== res) { barFor = res; barLen = {}; for (const e of res.entries) if ((e.kind === 'line' || e.kind === 'arc') && E.isId(e.tool)) barLen[e.tool] = Math.max(barLen[e.tool] || 0, set.face - Math.min(e.a.z, e.b.z) + 15); }
   return barLen[tool] || 0;
 }
 // 螺絲頭的六角星形孔
@@ -4002,7 +3997,6 @@ function drawTool() {
   };
   if (dr.body) flat(dr.body, C.holder, C['holder-edge']);
   else { const R = metalRange(dr); round(dr.shank, R[0], R[1]); round(dr.head, R[0], R[1]); }
-  flat(dr.seat, C.chuck, C['chuck-edge']);
   ctx.fillStyle = C.insert; ctx.strokeStyle = C['stock-edge']; ctx.lineWidth = 1.2; poly(dr.insert); ctx.fill(); ctx.stroke();
   if (dr.flutes && dr.flutes.length) { ctx.save(); ctx.globalAlpha = .55; ctx.lineWidth = 1; ctx.beginPath(); for (const [a, b] of dr.flutes) { ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); } ctx.stroke(); ctx.restore(); }
   ctx.lineWidth = 1; ctx.strokeStyle = C['holder-edge'];
@@ -4251,7 +4245,6 @@ function toolSVG(t, r, w, h, opt) {
   }
   const mt = (pts, id) => `<path d="${path(pts)}" fill="var(--holder)"/><path d="${path(pts)}" fill="url(#${id})" stroke="var(--holder-edge)" stroke-width="1" stroke-linejoin="round"/>`;
   g += dr.body ? `<path d="${path(dr.body)}" fill="var(--holder)" stroke="var(--holder-edge)" stroke-width="1" stroke-linejoin="round"/>` : mt(dr.shank, 'mtV') + mt(dr.head, 'mtV');
-  g += `<path d="${path(dr.seat)}" fill="var(--chuck)" stroke="var(--chuck-edge)" stroke-width="1" stroke-linejoin="round"/>`;
   g += `<path d="${path(dr.insert)}" fill="var(--insert)" stroke="var(--stock-edge)" stroke-width="1" stroke-linejoin="round"/>`;
   if (dr.flutes) for (const [a, b] of dr.flutes) g += `<path d="M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}" stroke="var(--stock-edge)" stroke-width=".8" opacity=".6"/>`;
   if (dr.chip) g += `<path d="${path(dr.chip)}" fill="rgba(70,45,0,.16)" stroke="rgba(70,45,0,.45)" stroke-width=".7"/>`;
