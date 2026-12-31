@@ -9,7 +9,7 @@
   --err:#9A4236; --err-soft:#F4E4DF; --warn:#80612A; --warn-soft:#F3EAD5; --tip:#4A6A52; --tip-soft:#E3EBE2;
   --cv-bg:#F5F2ED; --cv-grid:#E6E0D7; --cv-label:#4B4843;
   --stock:#D3CCC1; --stock-edge:#3B3936; --stock-ghost:#A39B90; --hatch:#A49C91; --allow:#E7D3B4;
-  --chuck:#A9ACAE; --chuck-edge:#4D5154; --path:#B0574A; --rapid:#7B868F; --thread:#7D6690; --insert:#CDAA5E; --holder:#4A4D51; --holder-edge:#232528; --clamp:#A7ACB1; --center:#9AA0A5;
+  --chuck:#A9ACAE; --chuck-edge:#4D5154; --path:#B0574A; --rapid:#7B868F; --thread:#7D6690; --t0:#B23A2E; --t1:#1565B0; --t2:#2C7A3F; --t3:#8A3FA0; --t4:#B06400; --t5:#00757F; --t6:#A8326E; --t7:#5A5F66; --insert:#CDAA5E; --holder:#4A4D51; --holder-edge:#232528; --clamp:#A7ACB1; --center:#9AA0A5;
   --target:#3F7287; --over:rgba(176,87,74,.38); --left:rgba(205,170,94,.5);
   --syn-g:#9C4337; --syn-m:#7A5888; --syn-ax:#3F6A85; --syn-f:#55744A; --syn-t:#2F716A; --syn-c:#6B655E;
   --hl-cur:#E3E9EC; --hl-err:#F3E0DA; --hl-warn:#F3E8CF;
@@ -24,7 +24,7 @@
   --err:#E8A094; --err-soft:#3A2622; --warn:#DCBD7A; --warn-soft:#383020; --tip:#A2C3A8; --tip-soft:#243029;
   --cv-bg:#1A1918; --cv-grid:#2A2826; --cv-label:#C9C3BA;
   --stock:#6B665F; --stock-edge:#E2DDD5; --stock-ghost:#7F796F; --hatch:#8B857B; --allow:#6E5E44;
-  --chuck:#4B4E51; --chuck-edge:#A0A5A9; --path:#E39383; --rapid:#A3ACB3; --thread:#C0A8D3; --insert:#D8B66C; --holder:#5C6166; --holder-edge:#AEB3B8; --clamp:#8C9297; --center:#7E848A;
+  --chuck:#4B4E51; --chuck-edge:#A0A5A9; --path:#E39383; --rapid:#A3ACB3; --thread:#C0A8D3; --t0:#FF9A8A; --t1:#7FC0FF; --t2:#8FD69B; --t3:#D9A6EA; --t4:#FFC069; --t5:#6FDDE4; --t6:#FF9CCB; --t7:#D0D4D8; --insert:#D8B66C; --holder:#5C6166; --holder-edge:#AEB3B8; --clamp:#8C9297; --center:#7E848A;
   --target:#93C1D3; --over:rgba(227,147,131,.42); --left:rgba(216,182,108,.42);
   --syn-g:#EE9F92; --syn-m:#C9AADB; --syn-ax:#9CC2DC; --syn-f:#A9CB9B; --syn-t:#8DCFC4; --syn-c:#A19B92;
   --hl-cur:#2B3337; --hl-err:#3A2622; --hl-warn:#383020;
@@ -36,7 +36,7 @@
   --err:#E8A094; --err-soft:#3A2622; --warn:#DCBD7A; --warn-soft:#383020; --tip:#A2C3A8; --tip-soft:#243029;
   --cv-bg:#1A1918; --cv-grid:#2A2826; --cv-label:#C9C3BA;
   --stock:#6B665F; --stock-edge:#E2DDD5; --stock-ghost:#7F796F; --hatch:#8B857B; --allow:#6E5E44;
-  --chuck:#4B4E51; --chuck-edge:#A0A5A9; --path:#E39383; --rapid:#A3ACB3; --thread:#C0A8D3; --insert:#D8B66C; --holder:#5C6166; --holder-edge:#AEB3B8; --clamp:#8C9297; --center:#7E848A;
+  --chuck:#4B4E51; --chuck-edge:#A0A5A9; --path:#E39383; --rapid:#A3ACB3; --thread:#C0A8D3; --t0:#FF9A8A; --t1:#7FC0FF; --t2:#8FD69B; --t3:#D9A6EA; --t4:#FFC069; --t5:#6FDDE4; --t6:#FF9CCB; --t7:#D0D4D8; --insert:#D8B66C; --holder:#5C6166; --holder-edge:#AEB3B8; --clamp:#8C9297; --center:#7E848A;
   --target:#93C1D3; --over:rgba(227,147,131,.42); --left:rgba(216,182,108,.42);
   --syn-g:#EE9F92; --syn-m:#C9AADB; --syn-ax:#9CC2DC; --syn-f:#A9CB9B; --syn-t:#8DCFC4; --syn-c:#A19B92;
   --hl-cur:#2B3337; --hl-err:#3A2622; --hl-warn:#383020;
@@ -163,6 +163,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .legend{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--muted);
   background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;padding:6px 10px;pointer-events:none}
 .legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--path);vertical-align:middle;margin-right:6px}
+.legend .lt{display:block;color:var(--ink);font-weight:700}
 .legend i.rp{border-top:2px dashed var(--rapid)}
 .legend i.tg{border-top:2px dashed var(--target)}
 .legend i.sw{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px;margin-right:4px}
@@ -482,7 +483,7 @@ table.gt td.wrap{white-space:normal;min-width:220px}
       <div class="stage" id="stage">
         <canvas id="cv" aria-label="工件剖面與刀具路徑"></canvas>
         <div class="readout" id="readout"></div>
-        <div class="legend"><span><i></i>切削進給</span><span><i class="rp"></i>快速移動</span><span id="lgTarget" hidden><i class="tg"></i>目標外形</span><span id="lgDiff" hidden><i class="sw ov"></i>過切　<i class="sw lf"></i>沒車完</span><label class="pt"><input type="checkbox" id="chkPath"> 顯示路徑</label></div>
+        <div class="legend"><div id="lgTools"></div><span><i class="rp"></i>快速移動</span><span id="lgTarget" hidden><i class="tg"></i>目標外形</span><span id="lgDiff" hidden><i class="sw ov"></i>過切　<i class="sw lf"></i>沒車完</span><label class="pt"><input type="checkbox" id="chkPath"> 顯示路徑</label></div>
         <div class="hover" id="hover"></div>
         <div class="zoom">
           <button class="btn" id="zIn" type="button" aria-label="放大"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -923,7 +924,7 @@ const LatheEngine = (() => {
   function cloneStock(st) { const c = Object.assign({}, st); c.r = new Float64Array(st.r); c.ri = new Float64Array(st.ri); c.owner = null; c.ownerI = null; return c; }
   // 這一欄有沒有材料、材料厚度
   const hasMat = (st, i) => st.r[i] > st.ri[i] + 1e-9;
-  let curOwner = -1;
+  let curOwner = -1, curFloor = null;       // curFloor：補正時刀鼻圓弧切得到的界線（每欄一個值）
 
   function envMinOver(tool, z, r, za, zb) {
     const a = Math.max(za, z + tool.z0), b = Math.min(zb, z + tool.z1);
@@ -956,6 +957,7 @@ const LatheEngine = (() => {
   let _rem = 0;
   // 移除一欄的材料：外徑刀具把外半徑降到 lvl，內孔刀具把內半徑升到 lvl；切穿時整欄歸零
   function cutCol(st, i, lvl, up) {
+    if (curFloor) { const f = curFloor[i]; if (up ? lvl > f : lvl < f) lvl = f; }
     const a = st.r, ai = st.ri;
     if (!(a[i] > ai[i] + 1e-9)) return;
     if (!up) {
@@ -995,6 +997,7 @@ const LatheEngine = (() => {
           if (tk > tmin && tk < tmax) { v = p.r + tk * drs + P[k][1]; if (v < env) env = v; }
         }
       }
+      if (curFloor && env < curFloor[i]) env = curFloor[i];
       if (env < 0) env = 0;
       const d = a[i] - env;
       if (d > 1e-7) {
@@ -1097,6 +1100,7 @@ const LatheEngine = (() => {
     if ((e.kind !== 'line' && e.kind !== 'arc') || e.thread) return { maxRem, hit };
     const tool = toolObj(e.tool, e.rn || 0);
     curOwner = e.idx != null ? e.idx : -1;
+    curFloor = e.floor || null;
     let prev = pointAt(e, k0 / e.n);
     for (let k = k0 + 1; k <= k1; k++) {
       const p = pointAt(e, k / e.n);
@@ -1111,7 +1115,71 @@ const LatheEngine = (() => {
         if (e.noSpin && _o.rem > COLL_TOL) { hit = { k, type: 'nospin' }; break; }
       }
     }
+    curFloor = null;
     return { maxRem, hit };
+  }
+
+  // ---------- 刀鼻半徑補正 ----------
+  // 補正時刀鼻圓弧和程式輪廓相切：圓柱、錐度、凸角的尺寸正確，內角因為圓弧進不去，會留下刀鼻半徑的圓角。
+  // hs：程式輪廓每欄的高度（沒有加工到的欄是 Infinity，當成牆）；回傳刀鼻圓心的最低高度 C 和圓弧切得到的高度 F
+  function rollNose(hs, dz, rn) {
+    const n = hs.length, w = Math.floor(rn / dz + 1e-9), drop = new Float64Array(w + 1);
+    for (let k = 0; k <= w; k++) drop[k] = Math.sqrt(Math.max(0, rn * rn - k * k * dz * dz));
+    const C = new Float64Array(n).fill(-Infinity), F = new Float64Array(n).fill(Infinity);
+    for (let i = 0; i < n; i++) for (let k = Math.max(-w, -i); k <= w && i + k < n; k++) { const v = hs[i + k] + drop[k < 0 ? -k : k]; if (v > C[i]) C[i] = v; }
+    for (let i = 0; i < n; i++) for (let k = Math.max(-w, -i); k <= w && i + k < n; k++) { const v = C[i + k] - drop[k < 0 ? -k : k]; if (v < F[i]) F[i] = v; }
+    for (let i = 0; i < n; i++) if (F[i] - hs[i] < 0.003) F[i] = hs[i];
+    return { C, F };
+  }
+  const LIFT = 100;       // 計算時整個往上移，中心線以下（例如 X-1.6）也算得到
+  function noseGroups(entries, set) {
+    const base = makeStock(set), dz = base.dz;
+    for (let i = 0; i < entries.length;) {
+      const e0 = entries[i];
+      if (!(e0.nose > 0) || !e0.comp || e0.rapid || e0.thread || (e0.kind !== 'line' && e0.kind !== 'arc')) { i++; continue; }
+      const g = []; let j = i;
+      for (; j < entries.length; j++) {
+        const e = entries[j];
+        if (e.kind !== 'line' && e.kind !== 'arc') continue;       // 沒有移動的單節不會中斷輪廓
+        if (e.rapid || e.thread || e.comp !== e0.comp || e.tool !== e0.tool || e.nose !== e0.nose) break;
+        g.push(e);
+      }
+      i = j;
+      const tool = toolObj(e0.tool, 0), up = !!tool.up, rn = e0.nose, pad = Math.ceil(rn / dz) + 3, n = base.n + 2 * pad;
+      const far = up ? 0 : 2 * LIFT + base.R0 + 500;
+      const v = { zMin: base.zMin - pad * dz, zMax: base.zMax + pad * dz, n, dz, R0: up ? 2 * LIFT + 1e4 : far, Ri0: 0, r: new Float64Array(n).fill(up ? 2 * LIFT + 1e4 : far), ri: new Float64Array(n), owner: null, ownerI: null, clamp: 0, jawTop: -1e9, bodyTop: -1e9, jawZ0: -1e9, bodyZ0: -1e9 };
+      for (const e of g) {
+        const p = shiftPrim(e, 0, LIFT);
+        processMove(v, { kind: p.kind, a: p.a, b: p.b, arc: p.arc, tool: e.tool, rn: 0, n: e.n }, 0, e.n, false);
+      }
+      const hs = new Float64Array(n);
+      for (let k = 0; k < n; k++) hs[k] = up ? (v.ri[k] > 0 ? LIFT - v.ri[k] : Infinity) : (v.r[k] < far - 1e-6 ? v.r[k] - LIFT : Infinity);
+      const { C, F } = rollNose(hs, dz, rn), floor = new Float64Array(base.n);
+      for (let k = 0; k < base.n; k++) floor[k] = up ? -F[k + pad] : F[k + pad];
+      const roll = { C, z0: v.zMin, dz, up };
+      for (const e of g) { e.floor = floor; e.roll = roll; }
+    }
+  }
+  // 補正時畫刀具的位置：刀鼻圓弧貼著輪廓
+  function tipAt(e, p) {
+    if (!e || !e.roll || !(e.nose > 0)) return p;
+    const q = e.roll, rn = e.nose, dir = (toolObj(e.tool, rn) || {}).dir, off = dir === 3 || dir === 2 ? rn : 0;
+    const sg = q.up ? -1 : 1, i = Math.floor((p.z + off - q.z0) / q.dz), ideal = sg * p.r + rn;
+    const vert = e.kind === 'line' && Math.abs(e.b.z - e.a.z) < 1e-6;
+    const c = i >= 0 && i < q.C.length ? q.C[i] : NaN;
+    if (vert || !isFinite(c)) return p;
+    return { z: p.z, r: sg * (Math.max(ideal - rn, Math.min(ideal + rn, c)) - rn) };
+  }
+  // 把所有移動重新切一次（補正的移動用刀鼻圓弧的界線）
+  function recut(entries, set, stop) {
+    const st = makeStock(set);
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i], lim = stop && stop.entry === i && stop.k != null ? stop.k : e.n;
+      if (e.kind === 'line' || e.kind === 'arc') processMove(st, e, 0, lim, false);
+      if (e.severZ != null && lim >= e.n) for (let k = 0; k < st.n; k++) if (st.zMin + (k + 0.5) * st.dz > e.severZ) { st.r[k] = 0; st.ri[k] = 0; st.owner[k] = -1; st.ownerI[k] = -1; }
+      if (lim < e.n) break;
+    }
+    return st;
   }
 
   function rpmAt(sn, xDiam, set) {
@@ -1263,7 +1331,7 @@ const LatheEngine = (() => {
     // 送出一段實際移動並計算材料移除；回傳 false 表示停止
     function move(prim, meta) {
       const e = { kind: prim.kind, a: prim.a, b: prim.b, arc: prim.arc || null, rapid: !!meta.rapid, thread: !!meta.thread,
-        line: meta.line, blk, snap: snap(meta.label), tool: S.toolType, rn: (S.comp === 41 || S.comp === 42) ? 0 : (set.toolR[S.tool] || 0), n: 1, len: 0, dur: 0, cut: false, rem: 0 };
+        line: meta.line, blk, snap: snap(meta.label), tool: S.toolType, rn: (S.comp === 41 || S.comp === 42) ? 0 : (set.toolR[S.tool] || 0), nose: noseOK(S.toolType) ? set.toolR[S.tool] || 0 : 0, comp: S.comp === 41 || S.comp === 42 ? S.comp : 0, tno: S.tool, n: 1, len: 0, dur: 0, cut: false, rem: 0 };
       e.len = primLen(prim);
       if (e.len < 1e-9) { e.kind = 'noop'; entries.push(e); tip = prim.b; return true; }
       e.n = Math.max(1, Math.ceil(e.len / SAMPLE));
@@ -1794,7 +1862,7 @@ const LatheEngine = (() => {
       }
       if (newComp) {
         if (newComp !== 40 && gMotion !== null && gMotion >= 2 && gMotion <= 3) { fail(line, `刀鼻補正（G${newComp}）不能在圓弧（G02、G03）單節啟動，請在 G00 或 G01 單節啟動。`); break; }
-        if (newComp !== 40) add('tip', line, (set.toolR[S.tool] || 0) > 0 ? `補正中（G${newComp}）以補正後的外形計算；畫面上的刀具以假想刀尖沿程式輪廓移動。` : `目前 ${S.toolStr || '這把刀'} 的刀鼻半徑是 0（假想刀尖）：G41、G42 只檢查寫法，工件外形等同補正後的結果。可在「胚料與刀具」設定刀鼻半徑 R，比較有無補正的差異。`, 'compInfo');
+        if (newComp !== 40) add('tip', line, (set.toolR[S.tool] || 0) > 0 ? `補正中（G${newComp}）刀鼻圓弧貼著程式輪廓切削，內角會留下刀鼻半徑的圓角。` : `目前 ${S.toolStr || '這把刀'} 的刀鼻半徑是 0（假想刀尖）：G41、G42 只檢查寫法，工件外形等同補正後的結果。可在「胚料與刀具」設定刀鼻半徑 R，比較有無補正的差異。`, 'compInfo');
         S.comp = newComp;
       }
 
@@ -2151,10 +2219,12 @@ const LatheEngine = (() => {
         if (b.words.some(w => w.L === 'M' && Math.round(w.num) === 30)) break;
       }
     }
-    return { entries, msgs, stop, time, stock: st, final: snap('end'), progNo, ended: S.ended, endPos: tip, threads, jawGap, leftCut, set, used };
+    noseGroups(entries, set);
+    const real = entries.some(e => e.floor) ? recut(entries, set, stop) : st;     // nominal：照圖面尺寸的外形（出題用）
+    return { entries, msgs, stop, time, stock: real, nominal: st, final: snap('end'), progNo, ended: S.ended, endPos: tip, threads, jawGap, leftCut, set, used };
   }
 
-  return { simulate, makeStock, cloneStock, processMove, pointAt, rpmAt, normSet, parse, TOOLS, DEFAULT_TOOLS, MAXT, toolObj, toolShape, toolDraw, noseOK, isGrv, isThr, isId, isDrill, drillProfile,
+  return { simulate, tipAt, rollNose, makeStock, cloneStock, processMove, pointAt, rpmAt, normSet, parse, TOOLS, DEFAULT_TOOLS, MAXT, toolObj, toolShape, toolDraw, noseOK, isGrv, isThr, isId, isDrill, drillProfile,
     consts: { DZ, JAWH, BODYW, BODYH } };
 })();
 if (typeof module !== 'undefined') module.exports = LatheEngine;
@@ -2569,13 +2639,13 @@ const LatheGrade = (() => {
     let relevant = 0, matched = 0;
     const bad = new Int8Array(st.n);       // -1 過切、1 偏大
     const diff = new Float64Array(st.n);
-    const near = nearFn(asg.profile);
+    const near = nearFn(asg.profile), nom = res.nominal && res.nominal !== st ? res.nominal : null;
     for (let i = 0; i < st.n; i++) {
       const rs = st.r[i], rt = tgt[i];
       if (rt >= R0 - 0.005 && rs >= R0 - 0.005) continue;
       relevant++;
-      let ok = Math.abs(rs - rt) <= tolR + 1e-9;
-      if (!ok) ok = near(st.zMin + (i + 0.5) * st.dz, rs) <= tolR + 1e-9;
+      const zc = st.zMin + (i + 0.5) * st.dz, fits = (v) => Math.abs(v - rt) <= tolR + 1e-9 || near(zc, v) <= tolR + 1e-9;
+      const ok = fits(rs) || (nom && rs > nom.r[i] && fits(nom.r[i]));
       if (ok) matched++; else { bad[i] = rs < rt ? -1 : 1; diff[i] = rs - rt; }
     }
     // 內孔：題目有內孔，或學生加工了內孔才比對；工件已經沒有的欄位（切斷、車掉的端面）不比內孔
@@ -2592,8 +2662,8 @@ const LatheGrade = (() => {
         const rs = ri[i], rt = tgtI[i];
         if (Math.abs(rt - Ri0) < 0.005 && Math.abs(rs - Ri0) < 0.005) continue;
         relI++;
-        let ok = Math.abs(rs - rt) <= tolR + 1e-9;
-        if (!ok) ok = nearI(st.zMin + (i + 0.5) * st.dz, rs) <= tolR + 1e-9;
+        const zc = st.zMin + (i + 0.5) * st.dz, fits = (v) => Math.abs(v - rt) <= tolR + 1e-9 || nearI(zc, v) <= tolR + 1e-9;
+        const ok = fits(rs) || (nom && rs < nom.ri[i] && fits(nom.ri[i]));
         if (ok) matI++; else { badI[i] = rs > rt ? -1 : 1; diffI[i] = rt - rs; }
       }
     }
@@ -3001,7 +3071,7 @@ if (typeof module !== 'undefined') module.exports = ASSIGNMENTS;
 
 (() => {
 'use strict';
-const VERSION = '2026.12.31.7';
+const VERSION = '2026.12.31.8';
 const BUILD = '2026-12-31';
 const E = LatheEngine, G = LatheGrade;
 const LS = 'lathesim.v1.';
@@ -3219,6 +3289,7 @@ ta.addEventListener('keydown', (e) => {
 function resimulate() {
   stopLoop();
   res = E.simulate(ta.value, set);
+  setPathTools();
   res.msgs = res.msgs.filter(m => m.level !== 'tip');   // 只顯示錯誤，和會影響加工或安全的警告
   graded = null;
   lineMarks = {}; checked = 0;
@@ -3229,7 +3300,7 @@ function resimulate() {
 }
 function resetPlay() {
   stopLoop();
-  Object.assign(play, { stock: E.cloneStock(E.makeStock(set)), ei: 0, k: 0, tIn: 0, running: false, step: false, done: false, started: false, time: 0 });
+  Object.assign(play, { stock: E.makeStock(set), ei: 0, k: 0, tIn: 0, running: false, step: false, done: false, started: false, time: 0 });
   setCurLine(0);
 }
 
@@ -3459,6 +3530,7 @@ function readColors() {
   const cs = getComputedStyle(document.documentElement);
   for (const k of ['cv-bg', 'cv-grid', 'cv-label', 'stock', 'stock-edge', 'stock-ghost', 'hatch', 'chuck', 'chuck-edge', 'path', 'rapid', 'thread', 'insert', 'holder', 'holder-edge', 'clamp', 'center', 'ink', 'panel', 'err', 'accent', 'target', 'over', 'left'])
     C[k] = cs.getPropertyValue('--' + k).trim();
+  C.tool = Array.from({ length: 8 }, (_, i) => cs.getPropertyValue('--t' + i).trim());
   C.font = getComputedStyle(document.body).fontFamily;
 }
 function resize() {
@@ -3496,6 +3568,7 @@ function draw() {
   if (st.Ri0 > 0) { ctx.beginPath(); for (const sg of [1, -1]) { ctx.moveTo(sx(st.zMin), sy(sg * st.Ri0)); ctx.lineTo(sx(st.zMax), sy(sg * st.Ri0)); } ctx.stroke(); }
   ctx.restore();
   drawStock(st);
+  drawRidges(st);
   drawThreads(st);
   if (asg) drawTarget(st);
   ctx.save(); ctx.strokeStyle = C.center; ctx.lineWidth = 1; ctx.setLineDash([16, 4, 3, 4]);
@@ -3542,7 +3615,24 @@ function stockRuns(st) {
     if (r <= q + 1e-9) { r = 0; q = 0; }
     runs.push([st.zMin + i * st.dz, st.zMin + j * st.dz, r, q]); i = j;
   }
-  return runs;
+  return view.s * st.dz > 1 ? smoothRuns(runs, st.dz) : runs;
+}
+// 放大看時，圓弧和斜面每一欄再細分，不會畫成一格一格的階梯
+function smoothRuns(runs, dz) {
+  const one = (u) => u && u[1] - u[0] < dz * 1.5, out = [], N = 8;
+  const side = (u, v, k) => !v || v[2] <= 0 || Math.abs(v[k] - u[k]) > 0.5 || (k === 3 && !(v[3] > 0 && u[3] > 0)) ? u[k] : one(v) ? (u[k] + v[k]) / 2 : v[k];
+  for (let i = 0; i < runs.length; i++) {
+    const u = runs[i], a = runs[i - 1], b = runs[i + 1];
+    if (!one(u) || u[2] <= 0) { out.push(u); continue; }
+    const L = [side(u, a, 2), side(u, a, 3)], R = [side(u, b, 2), side(u, b, 3)];
+    // 緊鄰直角壁的那一欄，順著圓弧接到壁上
+    if (a && a[2] - u[2] > 0.5 && b && one(b)) L[0] = Math.min(a[2], u[2] + Math.max(0, u[2] - b[2]));
+    if (b && b[2] - u[2] > 0.5 && a && one(a)) R[0] = Math.min(b[2], u[2] + Math.max(0, u[2] - a[2]));
+    const w = (u[1] - u[0]) / N;
+    const at = (l, m, h, t) => t < 0.5 ? l + (m - l) * 2 * t : m + (h - m) * (2 * t - 1);
+    for (let k = 0; k < N; k++) { const t = (k + 0.5) / N; out.push([u[0] + k * w, u[0] + (k + 1) * w, at(L[0], u[2], R[0], t), at(L[1], u[3], R[1], t)]); }
+  }
+  return out;
 }
 // fill：外形多邊形加內孔多邊形（evenodd 填色時內孔是空的）；edge：材料的輪廓線（不畫在中心線上）
 function stockPaths(st, runs, sign) {
@@ -3582,6 +3672,38 @@ function drawStock(st) {
   ctx.fillStyle = C.stock; ctx.fill(up.fill, 'evenodd'); ctx.fill(dn.fill, 'evenodd');
   hatch(dn.fill, C.hatch, 'evenodd');
   ctx.strokeStyle = C['stock-edge']; ctx.lineWidth = 1.4; ctx.stroke(up.edge); ctx.stroke(dn.edge);
+}
+// 稜線：外形的轉角（階級、倒角、錐度兩端）從側面看是一條直線；和圓弧相切的地方沒有稜線
+function ridges(st, inner) {
+  const own = inner ? st.ownerI : st.owner, R = inner ? st.ri : st.r, out = []; if (!own) return out;
+  const ang = (o, z, r) => {
+    const e = o >= 0 ? res.entries[o] : null; if (!e) return 0;
+    const a = e.kind === 'arc' ? Math.atan2(r - e.arc.cr, z - e.arc.cz) + Math.PI / 2 : Math.atan2(e.b.r - e.a.r, e.b.z - e.a.z);
+    return ((a % Math.PI) + Math.PI) % Math.PI;
+  };
+  for (let i = st.n - 1; i > 0; i--) {
+    const a = R[i], b = R[i - 1]; if (a < 0.02 || b < 0.02) continue;
+    const z = st.zMin + i * st.dz, step = Math.abs(a - b);
+    let hit = false;
+    if (own[i] !== own[i - 1]) {
+      let d = Math.abs(ang(own[i], z, (a + b) / 2) - ang(own[i - 1], z, (a + b) / 2)); d = Math.min(d, Math.PI - d);
+      const flat = Math.abs(a - R[Math.min(st.n - 1, i + 2)]) < 1e-4 && Math.abs(b - R[Math.max(0, i - 3)]) < 1e-4 && step < 0.01;
+      hit = d > 0.09 && !flat;
+    }
+    if (inner && (st.r[i] <= a || st.r[i - 1] <= b)) continue;
+    if (!hit && !(step > 0.3)) continue;
+    const rr = inner ? Math.min(a, b) : Math.max(a, b), q = Math.max(st.ri[i], st.ri[i - 1]), l = out[out.length - 1];
+    if (l && l.z - z < 0.16) { if ((inner || rr > l.r + 1e-6) && step > l.step) { l.z = z; l.step = step; } l.r = inner ? Math.min(l.r, rr) : Math.max(l.r, rr); l.q = Math.max(l.q, q); }
+    else out.push({ z, r: rr, q, step });
+  }
+  return out;
+}
+function drawRidges(st) {
+  const L = (z, r0, r1) => { ctx.moveTo(sx(z), sy(r0)); ctx.lineTo(sx(z), sy(r1)); };
+  ctx.save(); ctx.strokeStyle = C['stock-edge']; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (const l of ridges(st, false)) if (!(l.q > 0)) L(l.z, l.r, 0);        // 有內孔的地方畫的是剖面，外側稜線不畫進材料裡
+  if (st.ri.some(v => v > 0)) for (const l of ridges(st, true)) L(l.z, l.r, -l.r);
+  ctx.stroke(); ctx.restore();
 }
 // 螺紋：執行過的螺紋切削，在外徑上畫出 60° 牙形（示意）
 function drawThreads(st) {
@@ -3682,10 +3804,16 @@ function drawPaths() {
   }
   ctx.restore();
 }
+let pathTools = [];       // 程式用到的刀號，依出現順序配顏色
+function setPathTools() {
+  pathTools = [...new Set(res.entries.filter(e => (e.kind === 'line' || e.kind === 'arc') && e.tno).map(e => e.tno))];
+  $('lgTools').innerHTML = (pathTools.length ? pathTools : []).map((n, i) => `<span class="lt"><i style="border-color:var(--t${i % 8})"></i>T${p2(n)}</span>`).join('');
+}
 function styleFor(e) {
-  if (e.rapid) { ctx.strokeStyle = C.rapid; ctx.lineWidth = 1.3; ctx.setLineDash([6, 5]); }
-  else if (e.thread) { ctx.strokeStyle = C.thread; ctx.lineWidth = 2; ctx.setLineDash([2, 3]); }
-  else { ctx.strokeStyle = C.path; ctx.lineWidth = 2; ctx.setLineDash([]); }
+  const k = pathTools.indexOf(e.tno); ctx.strokeStyle = k < 0 ? C.rapid : C.tool[k % 8];
+  if (e.rapid) { ctx.lineWidth = 1.1; ctx.setLineDash([6, 5]); }
+  else if (e.thread) { ctx.lineWidth = 2; ctx.setLineDash([2, 3]); }
+  else { ctx.lineWidth = 2; ctx.setLineDash([]); }
 }
 // 刀把的反光（由刀把一側到另一側）
 const METAL = [[0, 'rgba(255,255,255,.30)'], [.05, 'rgba(255,255,255,.08)'], [.35, 'rgba(255,255,255,.13)'], [.7, 'rgba(0,0,0,.04)'], [.95, 'rgba(0,0,0,.20)'], [1, 'rgba(0,0,0,.36)']];
@@ -3693,9 +3821,9 @@ const metalRange = (dr) => { const k = dr.body && dr.body.length ? 0 : 1, v = (k
 // 螺絲頭的六角星形孔
 const starPts = (x, y, r) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, q = i % 2 ? r * .7 : r; return [x + q * Math.cos(a), y + q * Math.sin(a)]; });
 function drawTool() {
-  const p = currentPos();
   const e = currentEntry();
-  const dr = E.toolDraw((e && e.tool) || 'C80', (e && e.rn) || 0);
+  const p = E.tipAt(e, currentPos());
+  const dr = E.toolDraw((e && e.tool) || 'C80', (e && (e.nose || e.rn)) || 0);
   const P = (q) => [sx(p.z + q[0]), sy(p.r + q[1])];
   const poly = (pts) => { ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(...P(q)) : ctx.moveTo(...P(q))); ctx.closePath(); };
   ctx.save();
@@ -4275,10 +4403,12 @@ $('btnMake').addEventListener('click', () => {
     const m = t.match(/^G0?(\d+)$/); if (m) { const g = 'G' + m[1].padStart(2, '0'); return { any: [g], label: g }; }
     return null;
   }).filter(Boolean);
+  const real = r.stock; r.stock = r.nominal;      // 題目用圖面尺寸，不含刀鼻圓角
   const a = Object.assign({ id, title, desc: $('mkDesc').value.trim(), tol: Math.min(1, Math.max(0.01, parseFloat($('mkTol').value) || 0.05)), require: req,
     profile: G.profileOf(r.stock), custom: true, scoring: $('mkScore').value === 'deduct' ? 'deduct' : 'ratio' }, base);
   a.feats = G.featuresFromRes(r);
   const ip = G.iprofileOf(r.stock); if (ip) { a.iprofile = ip; a.ifeats = G.ifeaturesFromRes(r); }
+  r.stock = real;
   const g = G.grade(r, a);
   if (!g.pass) { $('mkErr').textContent = '標準答案沒有通過自我檢查（例如沒有 M30 或沒用到必須使用的指令），請確認。'; }
   made = a;
