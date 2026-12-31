@@ -3097,7 +3097,7 @@ if (typeof module !== 'undefined') module.exports = ASSIGNMENTS;
 
 (() => {
 'use strict';
-const VERSION = '2026.12.31.12';
+const VERSION = '2026.12.31.13';
 const BUILD = '2026-12-31';
 const E = LatheEngine, G = LatheGrade;
 const LS = 'lathesim.v1.';
@@ -3126,7 +3126,7 @@ function stockGap(d) {
   return d.len - d.clamp - d.face < 5 ? ['len', '外伸太短：胚料長度要比夾持長度加端面預留多 5 mm 以上。'] : null;
 }
 // 畫面和模擬使用的設定。胚料還沒設定時，只借用一組尺寸來決定夾頭和畫面大小，不畫工件也不能執行
-const live = (f) => stockGap(f) ? Object.assign(E.normSet(Object.assign({}, f, { D: 40, len: 80, clamp: 15, face: 0, bore: 0 })), { blank: true }) : f;
+const live = (f) => stockGap(f) ? Object.assign(E.normSet(Object.assign({}, f, { D: 50, len: 80, clamp: 15, face: 0, bore: 0 })), { blank: true }) : f;
 const loadSet = () => {
   let raw = store.get('settings4', null);
   if (!raw) { raw = Object.assign({}, store.get('settings3', {}) || {}); delete raw.tools; delete raw.toolR; }   // 舊版存的預設刀具不帶過來，胚料照舊
@@ -3596,10 +3596,10 @@ const wr = (y) => view.cr - (y - H / 2) / view.s;
 function fitView() {
   if (!W || !H || W < 50) return false;
   const R0 = set.D / 2;
-  const z0 = -set.L - Math.min(set.clamp, 10) - 4, z1 = set.face + 14;
+  const z0 = -set.L - Math.min(set.clamp, 40) - 18, z1 = set.face + 14;
   const r0 = -R0 - 6, r1 = R0 + 22;
-  view.s = Math.min((W - 40) / (z1 - z0), (H - 40) / (r1 - r0));
-  view.cz = (z0 + z1) / 2; view.cr = (r0 + r1) / 2;
+  view.s = Math.min((W - 40) / (z1 - z0), (H - 40) / (r1 - r0), (W - 104) / (set.face - z0));      // 右邊留給「程式原點」四個字
+  view.cz = (z0 + Math.max(z1, set.face + 68 / view.s)) / 2; view.cr = (r0 + r1) / 2;
   draw(); return true;
 }
 function niceStep(px) { const mm = px / view.s; const p = Math.pow(10, Math.floor(Math.log10(mm))); for (const m of [1, 2, 5, 10]) if (p * m >= mm) return p * m; return p * 10; }
@@ -3806,14 +3806,26 @@ function drawTarget(st) {
   }
   ctx.restore();
 }
+// 夾頭的外形（主畫面和設定視窗共用，尺寸和撞夾爪的判斷範圍一致）。座標是 [Z, 半徑]，zf 是夾頭端面
+function chuckShape(R0, zf, clamp) {
+  const c = E.consts, Rb = R0 + c.BODYH, zb = zf - c.BODYW, h = c.JAWH, k = 3, zt = zf - 14;
+  const body = [[zb, -Rb + k], [zb, Rb - k], [zb + k, Rb], [zf - k, Rb], [zf, Rb - k], [zf, -Rb + k], [zf - k, -Rb], [zb + k, -Rb]];
+  const z1 = zf + clamp, zs = zf + clamp * 0.55, lo = h * 0.6, q = Math.min(1.5, clamp / 8);
+  const jaw = (g) => [[zf, g * R0], [zf, g * (R0 + h)], [zs - q, g * (R0 + h)], [zs, g * (R0 + h - q)], [zs, g * (R0 + lo)], [z1 - q, g * (R0 + lo)], [z1, g * (R0 + lo - q)], [z1, g * R0]];
+  // 夾頭上的滑槽（夾爪裝在裡面）
+  const slot = (g) => [[zf, g * (R0 + h + 8)], [zt, g * (R0 + h + 8)], [zt, g * R0 * 0.55], [zf, g * R0 * 0.55]];
+  return { body, jaws: [jaw(1), jaw(-1)], slots: [slot(1), slot(-1)], zs, lo };
+}
 function drawChuck(st) {
-  const c = E.consts, R0 = st.R0;
-  const rect = (z0, z1, r0, r1) => { const x = sx(z0), y = sy(r1), w = (z1 - z0) * view.s, h = (r1 - r0) * view.s; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); };
-  ctx.fillStyle = C.chuck; ctx.strokeStyle = C['chuck-edge']; ctx.lineWidth = 1;
-  rect(st.bodyZ0, st.jawZ0, -R0 - c.BODYH, R0 + c.BODYH);
-  rect(st.jawZ0, st.zMin, R0, R0 + c.JAWH); rect(st.jawZ0, st.zMin, -R0 - c.JAWH, -R0);
+  const g = chuckShape(st.R0, st.jawZ0, st.zMin - st.jawZ0);
+  const poly = (p, close) => { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(sx(q[0]), sy(q[1])) : ctx.moveTo(sx(q[0]), sy(q[1]))); if (close) ctx.closePath(); };
+  ctx.save(); ctx.lineJoin = 'round'; ctx.fillStyle = C.chuck; ctx.strokeStyle = C['chuck-edge']; ctx.lineWidth = 1.2;
+  poly(g.body, true); ctx.fill(); ctx.stroke();
+  for (const p of g.slots) { poly(p); ctx.stroke(); }
+  for (const p of g.jaws) { poly(p, true); ctx.fill(); ctx.stroke(); }
   const jw = st.zMin - st.jawZ0;
-  if (jw * view.s > 34 && c.JAWH * view.s > 18) { ctx.fillStyle = C.ink; ctx.font = '700 15px ' + C.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('夾爪', sx(st.jawZ0 + jw / 2), sy(R0) - 16); }
+  if (jw * view.s > 40 && g.lo * view.s > 26) { ctx.fillStyle = C.ink; ctx.font = '700 15px ' + C.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('夾爪', sx(st.jawZ0 + jw / 2), sy(st.R0 + g.lo / 2)); }
+  ctx.restore();
 }
 function drawOrigin() {
   const x = sx(0), y = sy(0); ctx.save();
@@ -4163,11 +4175,11 @@ function stockPreview() {
   if (!no.len && d.len - d.clamp - d.face < 5) { no.clamp = true; d.clamp = Math.max(1, Math.min(15, (d.len - d.face) / 4)); }
   if (no.len) d.len = Math.max(80, d.clamp + d.face + 40);
   const num = (t, v, k) => no[k] ? t : `${t} ${fmtNum(v)}`;
-  const W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 460 ? 234 : 284;
+  const W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 460 ? 262 : 320;
   const FS = W < 460 ? 15 : 16;
   const L = d.len - d.clamp - d.face, R0 = d.D / 2;
-  const padL = W < 460 ? 72 : 92, padR = W < 460 ? 104 : 124, padT = 52, padB = 58, jaw = 15;
-  const s = Math.min((W - padL - padR) / d.len, (H - padT - padB - 2 * jaw) / d.D);
+  const padL = W < 460 ? 72 : 92, padR = W < 460 ? 104 : 124, padT = 44, padB = 48, JH = E.consts.JAWH;
+  const s = Math.min((W - padL - padR) / d.len, (H - padT - padB) / (d.D + 2 * JH)), jaw = JH * s;
   const x0 = padL + ((W - padL - padR) - d.len * s) / 2;
   const zL = -L - d.clamp;                                        // 胚料左端（Z）
   const X = (z) => x0 + (z - zL) * s;
@@ -4195,10 +4207,9 @@ function stockPreview() {
   const ext = (x, ya, yb, k) => `<path class="ln${on(k)}" d="M${f1(x)} ${f1(ya)}V${f1(yb)}"/>`;
   let g = '';
   g += `<defs><pattern id="pvH" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="var(--stock-edge)" stroke-width=".8" opacity=".45"/></pattern></defs>`;
-  // 夾頭本體與夾爪
-  g += `<rect class="ch" x="${f1(x0 - 22)}" y="${f1(Y(R0) - jaw - 12)}" width="22" height="${f1(d.D * s + 2 * jaw + 24)}" rx="2"/>`;
-  g += `<rect class="ch" x="${f1(x0)}" y="${f1(Y(R0) - jaw)}" width="${f1(d.clamp * s)}" height="${jaw}"/>`;
-  g += `<rect class="ch" x="${f1(x0)}" y="${f1(Y(-R0))}" width="${f1(d.clamp * s)}" height="${jaw}"/>`;
+  // 夾頭與夾爪：和主畫面同一套尺寸，超出圖框的部分裁掉
+  const ck = chuckShape(R0, zL, d.clamp), pts = (p) => p.map(q => f1(X(q[0])) + ' ' + f1(Y(q[1]))).join('L');
+  g += `<path class="ch" d="M${pts(ck.body)}Z"/>` + ck.slots.map(p => `<path class="ch" d="M${pts(p)}"/>`).join('') + ck.jaws.map(p => `<path class="ch" d="M${pts(p)}Z"/>`).join('');
   // 胚料
   g += `<rect class="stk${ghost ? ' ghost' : ''}" x="${f1(x0)}" y="${f1(Y(R0))}" width="${f1(d.len * s)}" height="${f1(d.D * s)}"/>`;
   if (d.face > 0) g += `<rect class="alw" x="${f1(X(0))}" y="${f1(Y(R0))}" width="${f1(Math.max(1, d.face * s))}" height="${f1(d.D * s)}"/><rect x="${f1(X(0))}" y="${f1(Y(R0))}" width="${f1(Math.max(1, d.face * s))}" height="${f1(d.D * s)}" fill="url(#pvH)"/>`;
