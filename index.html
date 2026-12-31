@@ -429,6 +429,7 @@ table.gt td.wrap{white-space:normal;min-width:220px}
 #paneCode .pane-head{gap:6px} #paneCode .btn.sm{padding:0 8px;gap:5px;white-space:nowrap}
 #paneCode{container-type:inline-size} @container (max-width:470px){#paneCode #progName{display:none}} @container (max-width:400px){#paneCode .pane-head h2,#paneCode .pane-head .spacer{display:none} #paneCode .pane-head{padding-left:8px} #paneCode .btn.sm{flex:1;padding:0 4px;justify-content:center}} @container (max-width:320px){#paneCode .btn.sm svg{display:none}}
 .btn.savekind{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:12px 16px;text-align:left;white-space:normal;height:auto} .savekind b{font-size:18px} .savekind span{font-size:16px;font-weight:400;color:var(--muted)}
+#pvStock .stk.ghost{fill:none;stroke-dasharray:6 5;opacity:.6} #setMsg:empty{display:none} .btn.blank .sum{display:inline!important}
 </style>
 
 <div class="app">
@@ -3096,7 +3097,7 @@ if (typeof module !== 'undefined') module.exports = ASSIGNMENTS;
 
 (() => {
 'use strict';
-const VERSION = '2026.12.31.11';
+const VERSION = '2026.12.31.12';
 const BUILD = '2026-12-31';
 const E = LatheEngine, G = LatheGrade;
 const LS = 'lathesim.v1.';
@@ -3117,7 +3118,15 @@ const PAUSE_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path s
 const AGAIN_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.400-5.700L20 8.700"/><path d="M20 3.700v5h-5"/></svg>';
 const SPEEDS = [{ v: 1, t: '×1' }, { v: 5, t: '×5' }, { v: 20, t: '×20' }, { v: 100, t: '×100' }, { v: Infinity, t: '瞬間' }];
 
-const DEF = { D: 40, bore: 0, len: 80, clamp: 15, face: 0, dec: 'fanuc', maxRpm: 4000, homeX: 250, homeZ: 200, chamfer: 'comma', g71type2: true, tools: Object.fromEntries(Object.keys(E.DEFAULT_TOOLS).map(n => [n, '-'])), toolR: {} };   // 刀位預設全空，由學生自己選刀
+const DEF = { D: 0, bore: 0, len: 0, clamp: 0, face: 0, dec: 'fanuc', maxRpm: 4000, homeX: 250, homeZ: 200, chamfer: 'comma', g71type2: true, tools: Object.fromEntries(Object.keys(E.DEFAULT_TOOLS).map(n => [n, '-'])), toolR: {} };   // 刀位預設全空，由學生自己選刀
+const DEF_ASG = Object.assign({}, DEF, { D: 40, len: 80, clamp: 15 });      // 題目沒寫的胚料欄位
+// 胚料還缺哪一項（0 就是還沒填）；都有填而且合理就回傳 null
+function stockGap(d) {
+  for (const [k, t] of [['D', '請填胚料直徑。'], ['len', '請填胚料長度。'], ['clamp', '請填夾持長度。']]) if (!(d[k] > 0)) return [k, t];
+  return d.len - d.clamp - d.face < 5 ? ['len', '外伸太短：胚料長度要比夾持長度加端面預留多 5 mm 以上。'] : null;
+}
+// 畫面和模擬使用的設定。胚料還沒設定時，只借用一組尺寸來決定夾頭和畫面大小，不畫工件也不能執行
+const live = (f) => stockGap(f) ? Object.assign(E.normSet(Object.assign({}, f, { D: 40, len: 80, clamp: 15, face: 0, bore: 0 })), { blank: true }) : f;
 const loadSet = () => {
   let raw = store.get('settings4', null);
   if (!raw) { raw = Object.assign({}, store.get('settings3', {}) || {}); delete raw.tools; delete raw.toolR; }   // 舊版存的預設刀具不帶過來，胚料照舊
@@ -3126,7 +3135,7 @@ const loadSet = () => {
   return E.normSet(Object.assign({}, DEF, raw));
 };
 let freeSet = loadSet();          // 自由練習的設定
-let set = freeSet;                // 目前使用的設定（作業模式會換成題目胚料）
+let set = live(freeSet);                // 目前使用的設定（作業模式會換成題目胚料）
 let speed = store.get('speed', 20); if (speed === 'inf') speed = Infinity; else if (!SPEEDS.some(s => s.v === speed)) speed = 20;
 let showPath = store.get('showPath', true);
 
@@ -3174,7 +3183,7 @@ function asgSet(a) {
   const ctl = a.ctl || {};
   const tools = Object.assign({}, E.DEFAULT_TOOLS, a.tools || {});
   const toolR = {}; for (const k of Object.keys(tools)) toolR[k] = a.toolR ? (+a.toolR[k] || 0) : (E.TOOLS[tools[k]] || {}).cat === 'od' ? (+a.nose || 0) : 0;
-  return E.normSet(Object.assign({}, DEF, a.stock, { tools, toolR, chamfer: ctl.chamfer || 'comma', g71type2: ctl.g71type2 !== false }));
+  return E.normSet(Object.assign({}, DEF_ASG, a.stock, { tools, toolR, chamfer: ctl.chamfer || 'comma', g71type2: ctl.g71type2 !== false }));
 }
 function template(a) {
   return '';   // 不預填程式，由學生自己寫
@@ -3501,9 +3510,15 @@ function currentSnap() {
 function flushEdit() {         // 剛改完程式還沒重新模擬時，先用最新的程式重新模擬
   if (simTimer) { clearTimeout(simTimer); simTimer = null; if (!play.running) resimulate(); }
 }
+function needStock() {         // 還沒設定胚料：提示並直接打開設定
+  if (!set.blank) return false;
+  openSetup('stock'); const g = stockGap(setDraft); if (freeSet.D > 0 || freeSet.len > 0 || freeSet.clamp > 0) showErr(...g);
+  $(FIELD[g[0]]).focus({ preventScroll: true }); $('setMsg').textContent = '還沒設定胚料，填好後再執行。';
+  return true;
+}
 function onRun() {
   flushEdit();
-  if (!res) return;
+  if (!res || needStock()) return;
   if (play.running) { stopLoop(); updateRunBtn(); return; }
   if (play.done) resetPlay();
   play.started = true; play.step = false; markChecked(2);
@@ -3512,7 +3527,7 @@ function onRun() {
 }
 function onStep() {
   flushEdit();
-  if (!res) return;
+  if (!res || needStock()) return;
   if (play.running) { play.step = true; return; }
   if (play.done) resetPlay();
   play.started = true; play.step = true; if (play.ei === 0 && play.tIn === 0) checked = 1;
@@ -3553,7 +3568,7 @@ function updateStatus() {
   const feed = sn && sn.F ? `F<b>${sn.F}</b> ${sn.feedMode === 99 ? 'mm/rev' : 'mm/min'}` : 'F —';
   const tn = sn && sn.toolStr ? parseInt(sn.toolStr.slice(1, 3), 10) : 0, tR = tn && set.toolR[tn] > 0 ? ` R${set.toolR[tn]}` : '';
   const tl = sn && sn.toolStr ? `${sn.toolStr}（${(E.TOOLS[sn.toolType] || E.TOOLS.C80).short}${tR}）` : '—';
-  $('statusbar').innerHTML = `<span>主軸 <b class="${sn && sn.spindle ? 'on' : ''}">${sp}</b>${spd}</span><span>${feed}</span><span>刀具 <b>${tl}</b></span><span>切削液 <b class="${sn && sn.coolant ? 'on' : ''}">${sn && sn.coolant ? '開' : '關'}</b></span><span>加工時間 <b>${fmtTime(play.started ? play.time : 0)}</b>${!play.started && res ? `（預估 ${fmtTime(res.time)}）` : ''}</span>`;
+  $('statusbar').innerHTML = `<span>主軸 <b class="${sn && sn.spindle ? 'on' : ''}">${sp}</b>${spd}</span><span>${feed}</span><span>刀具 <b>${tl}</b></span><span>切削液 <b class="${sn && sn.coolant ? 'on' : ''}">${sn && sn.coolant ? '開' : '關'}</b></span><span>加工時間 <b>${fmtTime(play.started ? play.time : 0)}</b>${!play.started && res && !set.blank ? `（預估 ${fmtTime(res.time)}）` : ''}</span>`;
 }
 
 // ===== 繪圖 =====
@@ -3596,6 +3611,7 @@ function draw() {
   drawGrid();
   const st = play.stock;
   drawChuck(st);
+  if (!set.blank) {
   ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C['stock-ghost']; ctx.lineWidth = 1;
   ctx.strokeRect(sx(st.zMin), sy(st.R0), (st.zMax - st.zMin) * view.s, 2 * st.R0 * view.s);
   if (st.Ri0 > 0) { ctx.beginPath(); for (const sg of [1, -1]) { ctx.moveTo(sx(st.zMin), sy(sg * st.Ri0)); ctx.lineTo(sx(st.zMax), sy(sg * st.Ri0)); } ctx.stroke(); }
@@ -3603,13 +3619,12 @@ function draw() {
   drawStock(st);
   drawRidges(st);
   drawThreads(st);
+  }
   if (asg) drawTarget(st);
   ctx.save(); ctx.strokeStyle = C.center; ctx.lineWidth = 1; ctx.setLineDash([16, 4, 3, 4]);
   ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.stroke(); ctx.restore();
   drawOrigin();
-  if (showPath) drawPaths();
-  drawTool();
-  drawStopMark();
+  if (!set.blank) { if (showPath) drawPaths(); drawTool(); drawStopMark(); }
   drawLabels();
 }
 function drawGrid() {
@@ -3958,7 +3973,7 @@ function enterAssignment(a, quiet) {
   if (!quiet) { toast(`已開始作業 ${a.id}。先看工件圖，再寫程式。`, '看工件圖', openDrawing); }
 }
 function leaveAssignment(quiet) {
-  asg = null; graded = null; set = freeSet; store.set('asg', null);
+  asg = null; graded = null; set = live(freeSet); store.set('asg', null);
   try { if (location.hash && location.hash !== '#') location.hash = ''; } catch (e) {}
   const saved = store.get('program3', null);
   ta.value = (typeof saved === 'string') ? normCode(saved) : '';
@@ -4027,8 +4042,9 @@ $('btnSubSave').addEventListener('click', () => { if (needId()) return; refreshS
 
 // ===== 設定 =====
 function afterSetChange() {
-  $('stockSum').textContent = set.bore > 0 ? `Φ${set.D}/${set.bore} × ${set.len}` : `Φ${set.D} × ${set.len}`;
-  $('btnStock').title = `胚料 Φ${set.D}${set.bore > 0 ? `（管材，內孔 Φ${set.bore}）` : ''} × ${set.len}，夾持 ${set.clamp} mm，外伸 ${Math.round(set.L * 100) / 100} mm`;
+  $('stockSum').textContent = set.blank ? '尚未設定' : set.bore > 0 ? `Φ${set.D}/${set.bore} × ${set.len}` : `Φ${set.D} × ${set.len}`;
+  $('btnStock').classList.toggle('blank', !!set.blank);
+  $('btnStock').title = set.blank ? '還沒設定胚料' : `胚料 Φ${set.D}${set.bore > 0 ? `（管材，內孔 Φ${set.bore}）` : ''} × ${set.len}，夾持 ${set.clamp} mm，外伸 ${Math.round(set.L * 100) / 100} mm`;
   fitted = fitView();
 }
 let lastFocus = null;
@@ -4138,8 +4154,15 @@ function nosePic(t, r) {
 // 胚料預覽：夾頭、夾爪、胚料、端面預留、程式原點與尺寸
 let pvFocus = '';
 function stockPreview() {
-  const d = setDraft, box = $('pvStock');
-  if (!d || !box) return;
+  const d0 = setDraft, box = $('pvStock');
+  if (!d0 || !box) return;
+  // 還沒填的尺寸用虛線示意，不寫數字
+  const d = Object.assign({}, d0), no = { D: !(d0.D > 0), len: !(d0.len > 0), clamp: !(d0.clamp > 0) }, ghost = no.D || no.len;
+  if (no.D) d.D = Math.max(50, d.bore + 10);
+  if (no.clamp) d.clamp = no.len ? 15 : Math.max(1, Math.min(15, (d.len - d.face) / 4));
+  if (!no.len && d.len - d.clamp - d.face < 5) { no.clamp = true; d.clamp = Math.max(1, Math.min(15, (d.len - d.face) / 4)); }
+  if (no.len) d.len = Math.max(80, d.clamp + d.face + 40);
+  const num = (t, v, k) => no[k] ? t : `${t} ${fmtNum(v)}`;
   const W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 460 ? 234 : 284;
   const FS = W < 460 ? 15 : 16;
   const L = d.len - d.clamp - d.face, R0 = d.D / 2;
@@ -4177,7 +4200,7 @@ function stockPreview() {
   g += `<rect class="ch" x="${f1(x0)}" y="${f1(Y(R0) - jaw)}" width="${f1(d.clamp * s)}" height="${jaw}"/>`;
   g += `<rect class="ch" x="${f1(x0)}" y="${f1(Y(-R0))}" width="${f1(d.clamp * s)}" height="${jaw}"/>`;
   // 胚料
-  g += `<rect class="stk" x="${f1(x0)}" y="${f1(Y(R0))}" width="${f1(d.len * s)}" height="${f1(d.D * s)}"/>`;
+  g += `<rect class="stk${ghost ? ' ghost' : ''}" x="${f1(x0)}" y="${f1(Y(R0))}" width="${f1(d.len * s)}" height="${f1(d.D * s)}"/>`;
   if (d.face > 0) g += `<rect class="alw" x="${f1(X(0))}" y="${f1(Y(R0))}" width="${f1(Math.max(1, d.face * s))}" height="${f1(d.D * s)}"/><rect x="${f1(X(0))}" y="${f1(Y(R0))}" width="${f1(Math.max(1, d.face * s))}" height="${f1(d.D * s)}" fill="url(#pvH)"/>`;
   // 管材的內孔（剖開來看，虛線框是孔）
   if (d.bore > 0) g += `<rect class="bore${on('bore')}" x="${f1(x0)}" y="${f1(Y(d.bore / 2))}" width="${f1(d.len * s)}" height="${f1(Math.max(1, d.bore * s))}"/>`;
@@ -4188,18 +4211,18 @@ function stockPreview() {
   // 上方尺寸：夾持｜外伸｜預留
   const yT = Y(R0) - jaw - 12;
   g += ext(x0, Y(R0) - jaw, yT - 4, 'clamp') + ext(X(-L), Y(R0), yT - 4, 'L') + ext(X(0), Y(R0), yT - 4, 'L');
-  g += dimH(x0, X(-L), yT, `夾持 ${fmtNum(d.clamp)}`, 'clamp', 'l');
-  g += dimH(X(-L), X(0), yT, `外伸 ${fmtNum(L)}`, 'L', 'l');
+  g += dimH(x0, X(-L), yT, num('夾持', d.clamp, 'clamp'), 'clamp', 'l');
+  g += dimH(X(-L), X(0), yT, no.len || no.clamp ? '外伸' : `外伸 ${fmtNum(L)}`, 'L', 'l');
   if (d.face > 0) { g += ext(X(d.face), Y(R0), yT - 4, 'face') + dimH(X(0), X(d.face), yT, `預留 ${fmtNum(d.face)}`, 'face', 'r'); }
   // 下方尺寸：胚料長度
   const yB = Y(-R0) + jaw + 20;
   g += ext(x0, Y(-R0) + jaw, yB + 4, 'len') + ext(X(d.face), Y(-R0), yB + 4, 'len');
-  g += dimH(x0, X(d.face), yB, `胚料長度 ${fmtNum(d.len)}`, 'len', 'r', true);
+  g += dimH(x0, X(d.face), yB, num('胚料長度', d.len, 'len'), 'len', 'r', true);
   // 右側：直徑與程式原點
   const xD = X(d.face) + 18;
   g += `<path class="ln${on('D')}" d="M${f1(X(d.face) + 3)} ${f1(Y(R0))}H${f1(xD + 4)}M${f1(X(d.face) + 3)} ${f1(Y(-R0))}H${f1(xD + 4)}M${f1(xD)} ${f1(Y(R0))}V${f1(Y(-R0))}"/>`;
   if (d.D * s > 14) g += arrow(xD, Y(R0), 'u', 'D') + arrow(xD, Y(-R0), 'd', 'D');
-  g += lab(xD + 7, yc - 12, `Φ${fmtNum(d.D)}`, 'start', 'D');
+  g += lab(xD + 7, yc - 12, no.D ? '直徑' : `Φ${fmtNum(d.D)}`, 'start', 'D');
   g += `<text class="mut" x="${f1(xD + 7)}" y="${f1(yc + 23)}">程式原點</text>`;
   if (d.bore > 0) g += lab(xD + 7, yc + 58, `內孔 Φ${fmtNum(d.bore)}`, 'start', 'bore');
   else if (pvFocus === 'bore') g += lab((x0 + X(d.face)) / 2, yc + 8, '實心，沒有孔', 'middle', 'bore');
@@ -4218,9 +4241,10 @@ function saveSettings() { store.set('settings4', pickSet(freeSet)); }
 let setDraft = null, setLv = 1, setTabCur = 'stock', galN = 1;
 function checkVal(k, v, d) {
   const [lo, hi, msg] = LIM[k];
+  if (v === 0 && (k === 'D' || k === 'len' || k === 'clamp')) return '';      // 0：還沒填
   if (!isFinite(v) || v < lo || v > hi) return msg;
-  if (k === 'len' || k === 'clamp' || k === 'face') { const t = Object.assign({}, d, { [k]: v }); if (t.len - t.clamp - t.face < 5) return '外伸太短：胚料長度要比夾持長度加端面預留多 5 mm 以上。'; }
-  if (k === 'bore' && v > 0 && v > d.D - 2) return `內孔直徑要比胚料直徑（Φ${fmtNum(d.D)}）小 2 mm 以上，管壁至少 1 mm。`;
+  if (k === 'len' || k === 'clamp' || k === 'face') { const t = Object.assign({}, d, { [k]: v }); if (t.len > 0 && t.len - t.clamp - t.face < 5) return '外伸太短：胚料長度要比夾持長度加端面預留多 5 mm 以上。'; }
+  if (k === 'bore' && v > 0 && d.D > 0 && v > d.D - 2) return `內孔直徑要比胚料直徑（Φ${fmtNum(d.D)}）小 2 mm 以上，管壁至少 1 mm。`;
   if (k === 'D' && d.bore > 0 && v < d.bore + 2) return `胚料直徑要比內孔直徑（Φ${fmtNum(d.bore)}）大 2 mm 以上。要改小，先把內孔改小或改成 0。`;
   return '';
 }
@@ -4228,10 +4252,12 @@ function showErr(k, msg) { $(FERR[k]).textContent = msg; $(FIELD[k]).parentEleme
 function setVal(k, v, fromInput) {
   const e = checkVal(k, v, setDraft);
   showErr(k, e);
-  if (e) return false;
+  if (e) { if (fromInput && keepVal[k] != null && setDraft[k] !== keepVal[k]) { setDraft[k] = keepVal[k]; renderStockSide(); } return false; }
   setDraft[k] = Math.round(v * 1000) / 1000;
   if (!fromInput) $(FIELD[k]).value = fmtNum(setDraft[k]);
-  for (const q of ['D', 'bore', 'len', 'clamp', 'face']) if (q !== k && $(FERR[q]).textContent && !checkVal(q, setDraft[q], setDraft)) showErr(q, '');
+  for (const q of ['D', 'bore', 'len', 'clamp', 'face']) if (q !== k && $(FERR[q]).textContent) {      // 改了這一欄，其他欄可能就對了
+    const x = parseFloat($(FIELD[q]).value); if (!checkVal(q, x, setDraft)) { setDraft[q] = Math.round(x * 1000) / 1000; showErr(q, ''); }
+  }
   renderStockSide();
   return true;
 }
@@ -4239,7 +4265,7 @@ function renderStockSide() {
   const d = setDraft; if (!d) return;
   stockPreview();
   const hints = [];
-  if (d.clamp < 10) hints.push(['warn', '夾持長度少於 10 mm，實機夾持力可能不夠，工件容易鬆脫。']);
+  if (d.clamp > 0 && d.clamp < 10) hints.push(['warn', '夾持長度少於 10 mm，實機夾持力可能不夠，工件容易鬆脫。']);
   $('stockHints').innerHTML = hints.map(([lv, t]) => `<li class="${lv}">${ICON[lv]}<span>${esc(t)}</span></li>`).join('');
 }
 function renderTurret() {
@@ -4303,8 +4329,8 @@ function commitSetup() {
   const next = E.normSet(Object.assign({}, freeSet, pickSet(d)));
   if (JSON.stringify(pickSet(next)) === JSON.stringify(pickSet(freeSet))) return;
   const prev = freeSet;
-  freeSet = next; set = freeSet; saveSettings(); afterSetChange(); resimulate();
-  toast('已套用加工設定。', '復原', () => { freeSet = prev; set = freeSet; saveSettings(); afterSetChange(); resimulate(); toast('已恢復原本的設定。'); });
+  freeSet = next; set = live(freeSet); saveSettings(); afterSetChange(); resimulate();
+  toast('已套用加工設定。', '復原', () => { freeSet = prev; set = live(freeSet); saveSettings(); afterSetChange(); resimulate(); toast('已恢復原本的設定。'); });
 }
 const lockMsg = () => toast('試做時使用題目指定的胚料和刀具。');
 $('dlgSet').addEventListener('click', (e) => {
@@ -4336,7 +4362,14 @@ $('dlgSet').addEventListener('click', (e) => {
 });
 $('turret').addEventListener('change', (e) => { const q = e.target.closest('.rsel'); if (!q || !setDraft || asg) return; setDraft.toolR[q.dataset.n] = +q.value; });
 $('setBack').addEventListener('click', () => setLevel(1));
-$('setDone').addEventListener('click', () => closeDlg('dlgSet'));
+$('setDone').addEventListener('click', () => {
+  if (setDraft && !asg) {
+    const d = setDraft; let bad = Object.keys(FIELD).find(k => $(FERR[k]).textContent && checkVal(k, parseFloat($(FIELD[k]).value), d));
+    if (!bad && (d.D > 0 || d.len > 0 || d.clamp > 0)) { const g = stockGap(d); if (g) { showErr(...g); bad = g[0]; } }
+    if (bad) { setTab(bad === 'maxRpm' ? 'ctl' : 'stock'); $(FIELD[bad]).focus({ preventScroll: true }); return; }
+  }
+  closeDlg('dlgSet');
+});
 $('stStock').addEventListener('click', () => setTab('stock'));
 $('stTool').addEventListener('click', () => setTab('tool'));
 $('stCtl').addEventListener('click', () => setTab('ctl'));
@@ -4345,10 +4378,15 @@ $('setTabs').addEventListener('keydown', (e) => {
   const order = ['stock', 'tool', 'ctl'], i = order.indexOf(setTabCur), j = (i + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
   setTab(order[j]); $(['stStock', 'stTool', 'stCtl'][j]).focus();
 });
+const keepVal = {};           // 進入欄位時的數值：打到一半不合理時，用回這個值
 Object.entries(FIELD).forEach(([k, id]) => {
   const el = $(id);
   el.addEventListener('input', () => { if (setDraft) setVal(k, parseFloat(el.value), true); });
-  el.addEventListener('blur', () => { if (setDraft && checkVal(k, parseFloat(el.value), setDraft)) { el.value = fmtNum(setDraft[k]); showErr(k, ''); } });
+  el.addEventListener('blur', () => { if (setDraft && el.value.trim() === '') { el.value = '0'; setVal(k, 0, true); } });
+  let fresh = false;           // 點進欄位就全選，直接打數字會蓋掉原本的
+  el.addEventListener('pointerdown', () => { fresh = document.activeElement !== el; });
+  el.addEventListener('focus', () => { if (setDraft) keepVal[k] = setDraft[k]; el.select(); });
+  el.addEventListener('mouseup', (e) => { if (fresh || el.value === '0') { e.preventDefault(); el.select(); fresh = false; } });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
 });
 $('spStock').addEventListener('focusin', (e) => { const k = e.target.dataset && e.target.dataset.k; const f = k === 'L' ? 'L' : k || ''; if (f !== pvFocus) { pvFocus = f; stockPreview(); } });
@@ -4379,7 +4417,7 @@ function openSave(next) {
 async function saveAs(work) {
   const v = ta.value, m = v.match(/^\s*[O:](\d{1,8})/i), name = m ? 'O' + m[1].padStart(4, '0') : '程式', next = afterSave;
   afterSave = null; closeDlg('dlgSave');
-  const ok = work ? await saveFile(name + (inClaude ? '_工作檔.txt' : '.lathe'), packWork(v, asg ? freeSet : set)) : await saveFile(name + (inClaude ? '.txt' : '.nc'), v);
+  const ok = work ? await saveFile(name + (inClaude ? '_工作檔.txt' : '.lathe'), packWork(v, freeSet)) : await saveFile(name + (inClaude ? '.txt' : '.nc'), v);
   if (!ok) return;
   keepMark(v); if (next) next('已存檔，');
 }
@@ -4395,8 +4433,8 @@ function readWork(t) {         // 不是工作檔回傳 null；是工作檔但�
     const o = JSON.parse(t); if (!o || o.app !== 'lathe-sim' || !Array.isArray(o.program) || !o.program.every(x => typeof x === 'string')) return { bad: true };
     const q = o.setup && typeof o.setup === 'object' ? o.setup : null, st = {}; let okSet = !!q;
     if (q) {
-      for (const k of ['D', 'bore', 'len', 'clamp', 'face', 'maxRpm']) { st[k] = +q[k]; if (!isFinite(st[k]) || st[k] < LIM[k][0] || st[k] > LIM[k][1]) okSet = false; }
-      if (st.len - st.clamp - st.face < 5 || (st.bore > 0 && st.bore > st.D - 2)) okSet = false;
+      for (const k of ['D', 'bore', 'len', 'clamp', 'face', 'maxRpm']) { st[k] = +q[k]; if (st[k] === 0 && (k === 'D' || k === 'len' || k === 'clamp')) continue; if (!isFinite(st[k]) || st[k] < LIM[k][0] || st[k] > LIM[k][1]) okSet = false; }
+      if ((st.len > 0 && st.len - st.clamp - st.face < 5) || (st.bore > 0 && st.D > 0 && st.bore > st.D - 2)) okSet = false;
       for (const k of ['dec', 'chamfer']) if (typeof q[k] === 'string') st[k] = q[k];
       if (typeof q.g71type2 === 'boolean') st.g71type2 = q.g71type2;
       st.tools = q.tools && typeof q.tools === 'object' ? Object.assign({}, DEF.tools, q.tools) : DEF.tools; st.toolR = q.toolR && typeof q.toolR === 'object' ? q.toolR : {};
@@ -4409,7 +4447,7 @@ function readWork(t) {         // 不是工作檔回傳 null；是工作檔但�
 function putAll(code, next) {
   const old = ta.value, oldSet = freeSet, put = (v, s2) => {
     v = normCode(v); ta.value = v; ta.scrollTop = 0; ta.scrollLeft = 0; lastMsgs = null; store.set(progKey(), v);
-    if (s2 && !asg && s2 !== freeSet) { freeSet = s2; set = freeSet; saveSettings(); afterSetChange(); }
+    if (s2 && !asg && s2 !== freeSet) { freeSet = s2; set = live(freeSet); saveSettings(); afterSetChange(); }
     renderEditor(); resimulate();
   };
   put(code, next); return () => put(old, oldSet);
@@ -4470,6 +4508,7 @@ $('btnMake').addEventListener('click', () => {
   const title = $('mkTitle').value.trim();
   if (!id) { $('mkErr').textContent = '請填題號（英文字母、數字、減號）。'; return; }
   if (!title) { $('mkErr').textContent = '請填標題。'; return; }
+  if (set.blank) { $('mkErr').textContent = '請先設定胚料和刀具。'; return; }
   const r0 = E.simulate(ta.value, set);
   const used = new Set(); for (const e of r0.entries) if (e.snap && e.snap.toolStr) { const n = parseInt(e.snap.toolStr.slice(1, 3), 10); if (n) used.add(n); }
   const tools = {}, toolR = {}, ctl = {};
